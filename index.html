@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why I Love You 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Dancing+Script:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --bg:        #0d0408;
+      --surface:   #1a0810;
+      --card:      #200c14;
+      --rose:      #c8415a;
+      --rose-lt:   #e8607a;
+      --gold:      #d4a754;
+      --gold-lt:   #f0c878;
+      --cream:     #f5e8d8;
+      --muted:     #8c6070;
+      --petal1:    #c8415a;
+      --petal2:    #e8607a;
+      --petal3:    #f0a0b0;
+    }
+ 
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      overflow: hidden;
+      cursor: default;
+    }
+ 
+    /* ─── PETALS ─── */
+    #petals-canvas {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+ 
+    /* ─── SCREENS ─── */
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 10;
+      opacity: 0; pointer-events: none;
+      transition: opacity .7s ease;
+      padding: 24px;
+      text-align: center;
+    }
+    .screen.active {
+      opacity: 1; pointer-events: all;
+    }
+ 
+    /* ─── TYPOGRAPHY ─── */
+    .script {
+      font-family: 'Dancing Script', cursive;
+      color: var(--gold-lt);
+      line-height: 1.2;
+    }
+    .serif {
+      font-family: 'Cormorant Garamond', serif;
+    }
+ 
+    h1.main-q {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+    .sub-label {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      color: var(--gold);
+      margin-bottom: 40px;
+    }
+    .reason-number {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--muted);
+      letter-spacing: .15em;
+      margin-bottom: 10px;
+    }
+    .reason-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--rose-lt);
+      margin-bottom: 12px;
+      line-height: 1.25;
+    }
+    .reason-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-style: italic;
+      color: var(--cream);
+      max-width: 520px;
+      line-height: 1.7;
+      opacity: .9;
+    }
+ 
+    /* ─── CARD ─── */
+    .card {
+      background: linear-gradient(145deg, var(--card), var(--surface));
+      border: 1px solid rgba(200,65,90,.18);
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 40px) clamp(24px, 5vw, 52px);
+      max-width: 620px;
+      width: 100%;
+      box-shadow: 0 8px 60px rgba(200,65,90,.12), 0 2px 10px rgba(0,0,0,.5);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 0%, rgba(200,65,90,.08) 0%, transparent 60%);
+      pointer-events: none;
+    }
+ 
+    /* ─── PHOTO ─── */
+    .photo-frame {
+      width: clamp(120px, 28vw, 180px);
+      height: clamp(120px, 28vw, 180px);
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--rose);
+      box-shadow: 0 0 0 6px rgba(200,65,90,.18), 0 6px 30px rgba(200,65,90,.25);
+      margin: 0 auto 20px;
+      flex-shrink: 0;
+    }
+    .photo-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transform-origin: center center;
+      transition: transform 0.4s ease;
+    }
+ 
+    /* ─── BUTTONS ─── */
+    .btn-row {
+      display: flex; gap: 14px;
+      justify-content: center;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(.95rem, 2.5vw, 1.15rem);
+      font-weight: 600;
+      letter-spacing: .06em;
+      padding: 12px 32px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      transition: transform .18s, box-shadow .18s, background .18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.06);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .btn:hover::after { opacity: 1; }
+ 
+    .btn-yes {
+      background: linear-gradient(135deg, var(--rose), #a02040);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(200,65,90,.4);
+    }
+    .btn-yes:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 28px rgba(200,65,90,.55); }
+    .btn-yes:active { transform: scale(.97); }
+ 
+    .btn-more {
+      background: linear-gradient(135deg, var(--gold), #a07020);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(212,167,84,.35);
+    }
+    .btn-more:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 28px rgba(212,167,84,.5); }
+    .btn-more:active { transform: scale(.97); }
+ 
+    .btn-no {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(140,96,112,.35);
+      font-size: clamp(.8rem, 2vw, .95rem);
+      padding: 10px 22px;
+      transition: transform .18s, opacity .18s, font-size .3s;
+    }
+    .btn-no:hover { color: var(--cream); border-color: rgba(200,65,90,.4); }
+ 
+    /* ─── HEARTS DECORATION ─── */
+    .deco-hearts {
+      font-size: 1.1rem;
+      opacity: .35;
+      letter-spacing: .4em;
+      margin-bottom: 16px;
+    }
+ 
+    /* ─── PROGRESS DOTS ─── */
+    .progress-bar {
+      display: flex; gap: 5px;
+      justify-content: center;
+      margin-top: 18px;
+      flex-wrap: wrap;
+      max-width: 320px;
+      margin-left: auto; margin-right: auto;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: .3;
+      transition: opacity .4s, background .4s, transform .4s;
+    }
+    .dot.done { background: var(--rose); opacity: 1; transform: scale(1.2); }
+    .dot.current { background: var(--gold); opacity: 1; transform: scale(1.4); }
+ 
+    /* ─── FULL-SCREEN IMAGE SCREEN ─── */
+    #screen-fullimg {
+      padding: 0;
+      background: #000;
+    }
+    .fullimg-wrap {
+      position: relative;
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .fullimg-wrap img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 1.2s ease, transform 2.5s ease;
+    }
+    .fullimg-wrap img.loaded {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .fullimg-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(13,4,8,0.15) 0%,
+        rgba(13,4,8,0.0) 40%,
+        rgba(13,4,8,0.0) 60%,
+        rgba(13,4,8,0.65) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: clamp(32px, 8vh, 64px);
+      gap: 20px;
+    }
+    .fullimg-caption {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(1.6rem, 5vw, 3rem);
+      color: #fff;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.7);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1s ease 0.6s, transform 1s ease 0.6s;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .fullimg-caption.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fullimg-btn {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s ease 1.2s, transform 0.8s ease 1.2s;
+    }
+    .fullimg-btn.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+ 
+    /* ─── FINAL SCREEN ─── */
+    .final-hearts {
+      font-size: clamp(2rem, 8vw, 4rem);
+      animation: pulse-heart 1.2s ease-in-out infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes pulse-heart {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.15); }
+    }
+    .final-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      color: var(--gold-lt);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .final-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-style: italic;
+      color: var(--cream);
+      max-width: 480px;
+      line-height: 1.7;
+      opacity: .9;
+    }
+ 
+    /* ─── SHIMMER on card ─── */
+    @keyframes shimmer-in {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card { animation: shimmer-in .55s ease both; }
+ 
+    /* ─── SCROLL hint ─── */
+    @media (max-height: 600px) {
+      .screen { overflow-y: auto; justify-content: flex-start; padding-top: 32px; }
+      #screen-fullimg { overflow: hidden; }
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- Petal canvas -->
+<canvas id="petals-canvas"></canvas>
+ 
+<!-- ══════════════════════════════════════
+     SCREEN 1 — Opening Question
+═══════════════════════════════════════ -->
+<div id="screen-open" class="screen active">
+  <div class="card">
+    <div class="deco-hearts">♥ ♥ ♥</div>
+    <h1 class="main-q">Do you want to know…</h1>
+    <p class="sub-label">"Why I love you?" 💕</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="startJourney()">Yes, of course! 🌹</button>
+      <button id="btn-no-open" class="btn btn-no" onclick="noReaction('open')">No</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════
+     SCREEN 2 — Reason Card
+═══════════════════════════════════════ -->
+<div id="screen-reason" class="screen">
+  <div class="card" id="reason-card">
+    <div class="reason-number" id="reason-num">Reason 1 of 24</div>
+    <div class="photo-frame">
+      <img id="reason-img" src="gf.jpg" alt="My Love" onerror="this.src='https://placehold.co/300x300/200c14/e8607a?text=💕'" />
+    </div>
+    <div class="reason-title" id="reason-title"></div>
+    <div class="reason-body"  id="reason-body"></div>
+    <div class="btn-row">
+      <button class="btn btn-more" onclick="nextReason()">Want to Know More 💌</button>
+      <button id="btn-no-reason" class="btn btn-no" onclick="noReaction('reason')">No</button>
+    </div>
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════
+     SCREEN 4 — Full-Screen Image Reveal
+     ✏️  Replace "final_photo.jpg" with your image filename
+═══════════════════════════════════════ -->
+<div id="screen-fullimg" class="screen">
+  <div class="fullimg-wrap">
+    <!--
+      ✏️  PUT YOUR SPECIAL FULL-SCREEN PHOTO HERE
+      Replace "final_photo.jpg" with your actual filename.
+      Best results: portrait or square photo, high resolution.
+    -->
+    <img id="fullimg-photo" src="final.jpeg"
+         alt="My Love"
+         onerror="this.src='https://placehold.co/800x1000/200c14/e8607a?text=💕+You'" />
+    <div class="fullimg-overlay">
+      <p class="fullimg-caption" id="fullimg-caption">
+        Every moment with you is my favourite 🌹
+      </p>
+      <div class="fullimg-btn">
+        <button class="btn btn-yes" onclick="showFinal()" style="backdrop-filter:blur(6px); background:rgba(200,65,90,0.85);">
+          Continue 💕
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════
+     SCREEN 3 — Final / All 24 done
+═══════════════════════════════════════ -->
+<div id="screen-final" class="screen">
+  <div class="card">
+    <div class="final-hearts">💕</div>
+    <p class="final-title">And that's only 24 reasons…</p>
+    <p class="final-body">
+      The truth is, I could fill every page ever written and still not capture
+      all the reasons I love you. You are my favourite reason to smile every single day.
+      I love you — more than words, more than stars, more than anything. 🌹
+    </p>
+    <div class="btn-row" style="margin-top:28px;">
+      <button class="btn btn-yes" onclick="restartJourney()" style="font-size:1rem; padding:12px 26px;">
+        Read them again 🔁
+      </button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+/* ═══════════════════════════════════════════
+   ✏️  CUSTOMIZE YOUR 24 REASONS BELOW
+   - title:     Short romantic headline
+   - body:      A sweet sentence or two about why
+   - photo:     Path to photo (optional, defaults to gf.jpg)
+   - photoZoom: Scale factor for the circular photo.
+                1.0 = normal, 0.8 = zoomed out 20%, 0.7 = zoomed out 30%
+                Default is 1.0 if not specified.
+═══════════════════════════════════════════ */
+const reasons = [
+  {
+    title: "Your Smile",
+    body:  "The moment you smile, the whole world feels lighter. It's the first thing I look for and the last thing I stop thinking about.",
+    photo: "WhatsApp Image 2026-04-27 at 4.59.00 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "The Way You Laugh",
+    body:  "Your laugh is my favourite sound in the universe — completely unfiltered, joyful, and impossibly contagious.",
+    photo: "WhatsApp Image 2026-04-27 at 4.59.30 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "Your Kindness",
+    body:  "You are kind not because you have to be, but because it flows naturally from who you are. That is truly rare and beautiful.",
+    photo: "WhatsApp Image 2026-04-27 at 5.01.22 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "How You Care",
+    body:  "You notice the little things — a tired look, a quiet mood — and you show up, every single time, without being asked.",
+    photo: "WhatsApp Image 2026-04-27 at 5.01.52 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Eyes",
+    body:  "I could get lost in your eyes for a lifetime and never once feel lost. They tell me everything I need to know.",
+    photo: "WhatsApp Image 2026-04-27 at 5.02.21 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "The Way You Make Me Feel",
+    body:  "Being with you feels like coming home — safe, warm, and perfectly right. You make me the best version of myself.",
+    photo: "WhatsApp Image 2026-04-27 at 5.03.19 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Strength",
+    body:  "You face hard days with a grace that leaves me in awe. You are so much stronger than you realise.",
+    photo: "WhatsApp Image 2026-04-27 at 5.03.48 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Weird Side",
+    body:  "The silly voices, the random dances, the completely-out-of-nowhere jokes — that's the side of you I treasure most.",
+    photo: "WhatsApp Image 2026-04-27 at 5.04.04 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "How Smart You Are",
+    body:  "Watching your mind work is one of my favourite things. You think deeply, feel deeply, and that combination is extraordinary.",
+    photo: "WhatsApp Image 2026-04-27 at 5.04.45 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Voice",
+    body:  "Whether you're talking about something serious or humming a random tune, your voice is the soundtrack I want to wake up to.",
+    photo: "WhatsApp Image 2026-04-27 at 5.08.07 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "How Passionately You Love",
+    body:  "You love things — people, ideas, small moments — with your whole heart. That passion is electric and beautiful.",
+    photo: "WhatsApp Image 2026-04-27 at 5.08.51 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "The Comfort You Give",
+    body:  "On days when everything feels heavy, a single hug from you makes the world manageable again. You are my calm.",
+    photo: "WhatsApp Image 2026-04-27 at 5.09.39 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Dreams",
+    body:  "I love listening to what you want your life to look like. And I love even more that I get to be part of that picture.",
+    photo: "WhatsApp Image 2026-04-27 at 5.10.06 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Honesty",
+    body:  "You tell me the truth even when it's hard, and that trust you've built is one of the most precious things I own.",
+    photo: "WhatsApp Image 2026-04-27 at 5.10.20 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "How You Handle Hard Days",
+    body:  "You don't crumble, you don't give up. You bend, take a breath, and keep going. That resilience inspires me daily.",
+    photo: "WhatsApp Image 2026-04-27 at 5.13.19 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "The Little Things You Do",
+    body:  "The good morning texts, the random check-ins, the tiny gestures — they add up to a love that's absolutely everything.",
+    photo: "WhatsApp Image 2026-04-27 at 5.14.10 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "Your Heart",
+    body:  "It is big, warm, and overflowing. You love people genuinely and deeply, and I feel so lucky to be loved by you.",
+    photo: "WhatsApp Image 2026-04-27 at 5.15.08 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "The Adventures We Share",
+    body:  "Every outing, every road we take together, becomes a memory I replay on ordinary days to make them feel extraordinary.",
+    photo: "WhatsApp Image 2026-04-27 at 5.14.42 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "How You See the World",
+    body:  "You find beauty in places most people overlook. Being with you has taught me to slow down and truly look.",
+    photo: "WhatsApp Image 2026-04-27 at 5.15.36 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Patience With Me",
+    body:  "I'm not easy on every day, and yet you stay, you understand, you give me grace. That means more than I can say.",
+    photo: "WhatsApp Image 2026-04-27 at 5.16.10 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Your Ambition",
+    body:  "You want things, you work for them, and you grow. Watching you chase your goals makes me want to be better too.",
+    photo: "WhatsApp Image 2026-04-27 at 5.16.31 PM.jpeg",
+    photoZoom: 0.78   // ← zoomed out
+  },
+  {
+    title: "The Way You Make Ordinary Days Special",
+    body:  "A regular Tuesday afternoon with you beats any grand occasion without you. You are the magic, not the day.",
+    photo: "WhatsApp Image 2026-04-27 at 5.16.46 PM.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "How Perfectly Imperfect You Are",
+    body:  "Every quirk, every flaw, every 'imperfection' — they are all part of the person I fell in love with. I'd change nothing.",
+    photo: "23.jpeg",
+    photoZoom: 1.0
+  },
+  {
+    title: "Simply… You",
+    body:  "No single reason fully captures it. It's everything. It's YOU — and loving you is the greatest gift of my life.",
+    photo: "WhatsApp Image 2026-04-27 at 5.17.35 PM.jpeg",
+    photoZoom: 1.0
+  },
+];
+ 
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let currentReason = 0;
+let noClickCount = { open: 0, reason: 0 };
+ 
+const noMessages = [
+  "Are you sure? 🥺",
+  "Please? 🙏",
+  "Just one peek? 👀",
+  "I promise it's worth it! 💕",
+  "Last chance… 🌹",
+  "Fine… but I think you want to 😏",
+  "OK OK… or maybe… YES? 💌",
+  "My heart says you're curious 💓",
+  "Okay I'll wait… ⏳",
+  "No? Really? I don't believe you 😂",
+];
+ 
+/* ═══════════════════════════════════════════
+   SCREEN HELPERS
+═══════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  // Re-trigger card animation
+  const card = el.querySelector('.card');
+  if (card) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }
+}
+ 
+/* ═══════════════════════════════════════════
+   NO BUTTON BEHAVIOUR
+═══════════════════════════════════════════ */
+function noReaction(ctx) {
+  const btnId = ctx === 'open' ? 'btn-no-open' : 'btn-no-reason';
+  const btn   = document.getElementById(btnId);
+  const count = ++noClickCount[ctx];
+ 
+  const newSize = Math.max(0.5, 1 - count * 0.08);
+  btn.style.transform = `scale(${newSize})`;
+  btn.style.opacity   = Math.max(0.2, 1 - count * 0.1);
+ 
+  const idx = Math.min(count - 1, noMessages.length - 1);
+  btn.textContent = noMessages[idx];
+ 
+  const offsets = [
+    [-60, 20], [60, -20], [-80, -30], [80, 30],
+    [-40, 40], [40, -40], [0, 50],   [0, -50],
+  ];
+  const [tx, ty] = offsets[count % offsets.length];
+  btn.style.position = 'relative';
+  btn.style.left     = tx + 'px';
+  btn.style.top      = ty + 'px';
+  btn.style.transition = 'transform .25s, opacity .25s, left .25s, top .25s, font-size .3s';
+ 
+  if (count >= 8) {
+    btn.style.visibility = 'hidden';
+  }
+}
+ 
+/* ═══════════════════════════════════════════
+   JOURNEY FLOW
+═══════════════════════════════════════════ */
+function startJourney() {
+  const music = document.getElementById("bg-music");
+
+  music.volume = 0.5;   // 🔊 Step 3 goes HERE
+  music.play(); 
+
+  currentReason = 0;
+  renderReason();
+  showScreen('screen-reason');
+}
+ 
+function restartJourney() {
+  ['btn-no-open','btn-no-reason'].forEach(id => {
+    const b = document.getElementById(id);
+    b.style = '';
+    b.textContent = 'No';
+    b.style.visibility = 'visible';
+  });
+  noClickCount = { open: 0, reason: 0 };
+  currentReason = 0;
+  showScreen('screen-open');
+}
+ 
+function nextReason() {
+  const btn = document.getElementById('btn-no-reason');
+  btn.style = '';
+  btn.textContent = 'No';
+  btn.style.visibility = 'visible';
+  noClickCount.reason = 0;
+ 
+  currentReason++;
+  if (currentReason >= reasons.length) {
+    showFullScreenImage();
+  } else {
+    renderReason();
+    showScreen('screen-reason');
+  }
+}
+ 
+function renderReason() {
+  const r = reasons[currentReason];
+  document.getElementById('reason-num').textContent   = `Reason ${currentReason + 1} of ${reasons.length}`;
+  document.getElementById('reason-title').textContent = r.title;
+  document.getElementById('reason-body').textContent  = r.body;
+ 
+  const img = document.getElementById('reason-img');
+  img.src = r.photo || 'gf.jpg';
+ 
+  // Apply per-reason zoom
+  const zoom = r.photoZoom !== undefined ? r.photoZoom : 1.0;
+  img.style.transform = `scale(${zoom})`;
+ 
+  // Progress dots
+  const pb = document.getElementById('progress-bar');
+  pb.innerHTML = '';
+  for (let i = 0; i < reasons.length; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < currentReason ? ' done' : i === currentReason ? ' current' : '');
+    pb.appendChild(d);
+  }
+}
+ 
+/* ═══════════════════════════════════════════
+   FULL-SCREEN IMAGE + FINAL
+═══════════════════════════════════════════ */
+function showFullScreenImage() {
+  showScreen('screen-fullimg');
+ 
+  // Animate the image and caption in after a small delay
+  const img     = document.getElementById('fullimg-photo');
+  const caption = document.getElementById('fullimg-caption');
+  const btnWrap = document.querySelector('.fullimg-btn');
+ 
+  // Reset
+  img.classList.remove('loaded');
+  caption.classList.remove('visible');
+  btnWrap.classList.remove('visible');
+ 
+  // Trigger
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      img.classList.add('loaded');
+      caption.classList.add('visible');
+      btnWrap.classList.add('visible');
+    }, 80);
+  });
+}
+ 
+function showFinal() {
+  showScreen('screen-final');
+}
+ 
+/* ═══════════════════════════════════════════
+   PETAL / HEART PARTICLE SYSTEM
+═══════════════════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('petals-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+  const PETALS = [];
+  const SYMBOLS = ['♥', '❤', '♡', '✿', '❧'];
+  const COLORS  = ['#c8415a','#e8607a','#f0a0b0','#d4a754','#f0c878','rgba(245,232,216,.5)'];
+ 
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+ 
+  function spawnPetal() {
+    return {
+      x:    Math.random() * W,
+      y:    -20,
+      size: 10 + Math.random() * 16,
+      speed:0.6 + Math.random() * 1.2,
+      drift:(Math.random() - .5) * .8,
+      rot:  Math.random() * Math.PI * 2,
+      rotV: (Math.random() - .5) * .04,
+      sym:  SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)],
+      col:  COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha:0.25 + Math.random() * .35,
+      wave: Math.random() * Math.PI * 2,
+    };
+  }
+ 
+  for (let i = 0; i < 35; i++) {
+    const p = spawnPetal();
+    p.y = Math.random() * H;
+    PETALS.push(p);
+  }
+ 
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    if (Math.random() < .04 && PETALS.length < 60) PETALS.push(spawnPetal());
+ 
+    for (let i = PETALS.length - 1; i >= 0; i--) {
+      const p = PETALS[i];
+      p.y   += p.speed;
+      p.wave += .025;
+      p.x   += Math.sin(p.wave) * .6 + p.drift;
+      p.rot += p.rotV;
+ 
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle   = p.col;
+      ctx.font        = `${p.size}px serif`;
+      ctx.textAlign   = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.sym, 0, 0);
+      ctx.restore();
+ 
+      if (p.y > H + 30) PETALS.splice(i, 1);
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+<audio id="bg-music" loop>
+  <source src="Itni Si Baat Hain Azhar 320 Kbps.mp3" type="audio/mpeg">
+</audio>
+</body>
+</html>
+ 
