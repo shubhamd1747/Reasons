@@ -327,6 +327,181 @@
       .screen { overflow-y: auto; justify-content: flex-start; padding-top: 32px; }
       #screen-fullimg { overflow: hidden; }
     }
+ 
+    /* ══════════════════════════════════════
+       PIN LOGIN SCREEN STYLES
+    ══════════════════════════════════════ */
+    #screen-pin .card {
+      max-width: 420px;
+    }
+ 
+    .pin-header-icon {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      display: block;
+      animation: pulse-heart 2s ease-in-out infinite;
+    }
+ 
+    .pin-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--cream);
+      margin-bottom: 6px;
+    }
+ 
+    .pin-subtitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(.95rem, 2.5vw, 1.2rem);
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+ 
+    /* PIN dots display */
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+ 
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(200,65,90,.45);
+      background: transparent;
+      transition: background .2s, border-color .2s, transform .15s;
+      position: relative;
+    }
+ 
+    .pin-dot.filled {
+      background: var(--rose);
+      border-color: var(--rose);
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(200,65,90,.6);
+    }
+ 
+    .pin-dot.error {
+      border-color: #ff4466;
+      background: rgba(255,68,102,.3);
+      animation: shake-dot .4s ease;
+    }
+ 
+    @keyframes shake-dot {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-5px); }
+      40%      { transform: translateX(5px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+ 
+    /* Numpad */
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+ 
+    .pin-key {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--cream);
+      background: rgba(200,65,90,.07);
+      border: 1px solid rgba(200,65,90,.15);
+      border-radius: 14px;
+      padding: 16px 10px;
+      cursor: pointer;
+      transition: background .15s, transform .12s, box-shadow .15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+ 
+    .pin-key::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at center, rgba(200,65,90,.25) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+ 
+    .pin-key:hover {
+      background: rgba(200,65,90,.14);
+      border-color: rgba(200,65,90,.35);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(200,65,90,.2);
+    }
+ 
+    .pin-key:hover::after { opacity: 1; }
+ 
+    .pin-key:active {
+      transform: scale(.94);
+      background: rgba(200,65,90,.22);
+    }
+ 
+    .pin-key.key-zero {
+      grid-column: 2;
+    }
+ 
+    .pin-key.key-del {
+      grid-column: 3;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+ 
+    .pin-key.key-del:hover {
+      color: var(--rose-lt);
+    }
+ 
+    /* Error message */
+    .pin-error {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1rem;
+      color: #ff6680;
+      margin-top: 16px;
+      min-height: 1.4em;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity .3s, transform .3s;
+    }
+ 
+    .pin-error.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+ 
+    /* Hint text */
+    .pin-hint {
+      font-family: 'Lato', sans-serif;
+      font-size: .75rem;
+      color: rgba(140,96,112,.5);
+      margin-top: 20px;
+      letter-spacing: .05em;
+    }
+ 
+    /* Glow line under dots on focus */
+    .pin-dots-wrap {
+      position: relative;
+      margin-bottom: 28px;
+    }
+ 
+    .pin-glow-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      opacity: 0;
+      margin-top: 10px;
+      transition: opacity .4s;
+    }
+ 
+    .pin-glow-line.active {
+      opacity: .5;
+    }
   </style>
 </head>
 <body>
@@ -335,9 +510,50 @@
 <canvas id="petals-canvas"></canvas>
  
 <!-- ══════════════════════════════════════
+     SCREEN 0 — PIN Login
+═══════════════════════════════════════ -->
+<div id="screen-pin" class="screen active">
+  <div class="card">
+    <div class="deco-hearts">♥ ♥ ♥</div>
+    <span class="pin-header-icon">🔐</span>
+    <p class="pin-title">Just for you, my love</p>
+    <p class="pin-subtitle">Enter your secret 6-digit code</p>
+ 
+    <div class="pin-dots-wrap">
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot" id="pd0"></div>
+        <div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div>
+        <div class="pin-dot" id="pd3"></div>
+        <div class="pin-dot" id="pd4"></div>
+        <div class="pin-dot" id="pd5"></div>
+      </div>
+      <div class="pin-glow-line" id="pin-glow"></div>
+    </div>
+ 
+    <div class="pin-pad" id="pin-pad">
+      <button class="pin-key" onclick="pinInput('1')">1</button>
+      <button class="pin-key" onclick="pinInput('2')">2</button>
+      <button class="pin-key" onclick="pinInput('3')">3</button>
+      <button class="pin-key" onclick="pinInput('4')">4</button>
+      <button class="pin-key" onclick="pinInput('5')">5</button>
+      <button class="pin-key" onclick="pinInput('6')">6</button>
+      <button class="pin-key" onclick="pinInput('7')">7</button>
+      <button class="pin-key" onclick="pinInput('8')">8</button>
+      <button class="pin-key" onclick="pinInput('9')">9</button>
+      <button class="pin-key key-zero" onclick="pinInput('0')">0</button>
+      <button class="pin-key key-del" onclick="pinDelete()">⌫</button>
+    </div>
+ 
+    <div class="pin-error" id="pin-error">Wrong PIN. Try again 🥺</div>
+    <p class="pin-hint">Only the right person knows this 💕</p>
+  </div>
+</div>
+ 
+<!-- ══════════════════════════════════════
      SCREEN 1 — Opening Question
 ═══════════════════════════════════════ -->
-<div id="screen-open" class="screen active">
+<div id="screen-open" class="screen">
   <div class="card">
     <div class="deco-hearts">♥ ♥ ♥</div>
     <h1 class="main-q">Do you want to know…</h1>
@@ -370,15 +586,9 @@
  
 <!-- ══════════════════════════════════════
      SCREEN 4 — Full-Screen Image Reveal
-     ✏️  Replace "final_photo.jpg" with your image filename
 ═══════════════════════════════════════ -->
 <div id="screen-fullimg" class="screen">
   <div class="fullimg-wrap">
-    <!--
-      ✏️  PUT YOUR SPECIAL FULL-SCREEN PHOTO HERE
-      Replace "final_photo.jpg" with your actual filename.
-      Best results: portrait or square photo, high resolution.
-    -->
     <img id="fullimg-photo" src="final.jpeg"
          alt="My Love"
          onerror="this.src='https://placehold.co/800x1000/200c14/e8607a?text=💕+You'" />
@@ -417,13 +627,99 @@
  
 <script>
 /* ═══════════════════════════════════════════
+   ✏️  SET YOUR SECRET 6-DIGIT PIN HERE
+═══════════════════════════════════════════ */
+const SECRET_PIN = "162408"; // ← Change this to your PIN
+ 
+/* ═══════════════════════════════════════════
+   PIN LOGIN LOGIC
+═══════════════════════════════════════════ */
+let pinValue = '';
+let pinLocked = false;
+ 
+function updatePinDots() {
+  for (let i = 0; i < 6; i++) {
+    const dot = document.getElementById('pd' + i);
+    dot.classList.toggle('filled', i < pinValue.length);
+  }
+  const glow = document.getElementById('pin-glow');
+  glow.classList.toggle('active', pinValue.length > 0);
+}
+ 
+function pinInput(digit) {
+  if (pinLocked || pinValue.length >= 6) return;
+  pinValue += digit;
+  updatePinDots();
+ 
+  // Hide error when typing
+  document.getElementById('pin-error').classList.remove('visible');
+ 
+  if (pinValue.length === 6) {
+    setTimeout(checkPin, 220);
+  }
+}
+ 
+function pinDelete() {
+  if (pinLocked || pinValue.length === 0) return;
+  pinValue = pinValue.slice(0, -1);
+  updatePinDots();
+  document.getElementById('pin-error').classList.remove('visible');
+}
+ 
+function checkPin() {
+  if (pinValue === SECRET_PIN) {
+    // Success — flash gold then transition
+    for (let i = 0; i < 6; i++) {
+      const dot = document.getElementById('pd' + i);
+      dot.style.background = 'var(--gold)';
+      dot.style.borderColor = 'var(--gold)';
+      dot.style.boxShadow = '0 0 14px rgba(212,167,84,.8)';
+    }
+    setTimeout(() => {
+      showScreen('screen-open');
+      pinValue = '';
+      updatePinDots();
+    }, 600);
+  } else {
+    // Wrong PIN — shake and show error
+    pinLocked = true;
+    const dots = document.querySelectorAll('.pin-dot');
+    dots.forEach(d => {
+      d.classList.remove('filled');
+      d.classList.add('error');
+    });
+    document.getElementById('pin-error').classList.add('visible');
+ 
+    setTimeout(() => {
+      dots.forEach(d => d.classList.remove('error'));
+      pinValue = '';
+      updatePinDots();
+      pinLocked = false;
+    }, 800);
+  }
+}
+ 
+// Keyboard support for PIN
+function isTouchDevice() {
+  return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+}
+
+document.addEventListener('keydown', (e) => {
+  // ❌ Disable keyboard typing on mobile/touch devices
+  if (isTouchDevice()) return;
+
+  const active = document.querySelector('.screen.active');
+  if (active && active.id === 'screen-pin') {
+    if (e.key >= '0' && e.key <= '9') {
+      pinInput(e.key);
+    } else if (e.key === 'Backspace') {
+      pinDelete();
+    }
+  }
+});
+ 
+/* ═══════════════════════════════════════════
    ✏️  CUSTOMIZE YOUR 24 REASONS BELOW
-   - title:     Short romantic headline
-   - body:      A sweet sentence or two about why
-   - photo:     Path to photo (optional, defaults to gf.jpg)
-   - photoZoom: Scale factor for the circular photo.
-                1.0 = normal, 0.8 = zoomed out 20%, 0.7 = zoomed out 30%
-                Default is 1.0 if not specified.
 ═══════════════════════════════════════════ */
 const reasons = [
   {
@@ -436,13 +732,13 @@ const reasons = [
     title: "The Way You Laugh",
     body:  "Your laugh is my favourite sound in the universe — completely unfiltered, joyful, and impossibly contagious.",
     photo: "WhatsApp Image 2026-04-27 at 4.59.30 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "Your Kindness",
     body:  "You are kind not because you have to be, but because it flows naturally from who you are. That is truly rare and beautiful.",
     photo: "WhatsApp Image 2026-04-27 at 5.01.22 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "How You Care",
@@ -484,7 +780,7 @@ const reasons = [
     title: "Your Voice",
     body:  "Whether you're talking about something serious or humming a random tune, your voice is the soundtrack I want to wake up to.",
     photo: "WhatsApp Image 2026-04-27 at 5.08.07 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "How Passionately You Love",
@@ -514,13 +810,13 @@ const reasons = [
     title: "How You Handle Hard Days",
     body:  "You don't crumble, you don't give up. You bend, take a breath, and keep going. That resilience inspires me daily.",
     photo: "WhatsApp Image 2026-04-27 at 5.13.19 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "The Little Things You Do",
     body:  "The good morning texts, the random check-ins, the tiny gestures — they add up to a love that's absolutely everything.",
     photo: "WhatsApp Image 2026-04-27 at 5.14.10 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "Your Heart",
@@ -550,7 +846,7 @@ const reasons = [
     title: "Your Ambition",
     body:  "You want things, you work for them, and you grow. Watching you chase your goals makes me want to be better too.",
     photo: "WhatsApp Image 2026-04-27 at 5.16.31 PM.jpeg",
-    photoZoom: 0.78   // ← zoomed out
+    photoZoom: 0.78
   },
   {
     title: "The Way You Make Ordinary Days Special",
@@ -598,7 +894,6 @@ function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = document.getElementById(id);
   el.classList.add('active');
-  // Re-trigger card animation
   const card = el.querySelector('.card');
   if (card) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = ''; }
 }
@@ -638,10 +933,8 @@ function noReaction(ctx) {
 ═══════════════════════════════════════════ */
 function startJourney() {
   const music = document.getElementById("bg-music");
-
-  music.volume = 0.5;   // 🔊 Step 3 goes HERE
-  music.play(); 
-
+  music.volume = 0.5;
+  music.play();
   currentReason = 0;
   renderReason();
   showScreen('screen-reason');
@@ -683,12 +976,9 @@ function renderReason() {
  
   const img = document.getElementById('reason-img');
   img.src = r.photo || 'gf.jpg';
- 
-  // Apply per-reason zoom
   const zoom = r.photoZoom !== undefined ? r.photoZoom : 1.0;
   img.style.transform = `scale(${zoom})`;
  
-  // Progress dots
   const pb = document.getElementById('progress-bar');
   pb.innerHTML = '';
   for (let i = 0; i < reasons.length; i++) {
@@ -703,18 +993,12 @@ function renderReason() {
 ═══════════════════════════════════════════ */
 function showFullScreenImage() {
   showScreen('screen-fullimg');
- 
-  // Animate the image and caption in after a small delay
   const img     = document.getElementById('fullimg-photo');
   const caption = document.getElementById('fullimg-caption');
   const btnWrap = document.querySelector('.fullimg-btn');
- 
-  // Reset
   img.classList.remove('loaded');
   caption.classList.remove('visible');
   btnWrap.classList.remove('visible');
- 
-  // Trigger
   requestAnimationFrame(() => {
     setTimeout(() => {
       img.classList.add('loaded');
